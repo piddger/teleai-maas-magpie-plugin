@@ -137,7 +137,7 @@ test("usage：顶层 balance 只汇总 Tokens 单位（含付费包），页/秒
   try {
     const made = await teleai(host(true), {})
     const out = await made.auth.usage(async () => ({ type: "api", key: KEY }))
-    assert.equal(out.balance, 1421.1801)
+    assert.equal(out.balance, "1421.1801 Tokens")
     assert.equal(out.windows.length, 4)
   } finally {
     globalThis.fetch = realFetch

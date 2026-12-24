@@ -833,7 +833,7 @@ export default async function TeleaiMaasPlugin(input = {}, options = {}) {
         }, 0)
         return {
           plan: "免费资源包（控制台）" + (live.stale ? " · 控制台暂时没连上，这是上次成功的读数" : ""),
-          ...(balance > 0 ? { balance } : {}),
+          ...(balance > 0 ? { balance: `${balance} Tokens` } : {}),
           windows,
           ...(actions.length ? { actions } : {}),
         }
