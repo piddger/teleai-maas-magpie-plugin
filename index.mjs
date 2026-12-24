@@ -823,8 +823,17 @@ export default async function TeleaiMaasPlugin(input = {}, options = {}) {
           }
         }
         const windows = live.models.map(consoleWindow).sort((a, b) => (b.amount || 0) - (a.amount || 0))
+        // 宿主（如 Agent2API）的路由分组「可用余额」读顶层 balance 这个纯数字，
+        // 只给分模型 windows 会让排序显示「暂无数据」。按「百万Tokens」口径
+        // 汇总免费+付费剩余；页/次/秒/张不参与，避免混单位。
+        const balance = live.models.reduce((sum, m) => {
+          const paid = m.paid?.value ?? 0
+          if (!String(m.unit || "").includes("Tokens")) return sum
+          return sum + Math.max(0, Number(m.value) || 0) + Math.max(0, Number(paid) || 0)
+        }, 0)
         return {
           plan: "免费资源包（控制台）" + (live.stale ? " · 控制台暂时没连上，这是上次成功的读数" : ""),
+          ...(balance > 0 ? { balance } : {}),
           windows,
           ...(actions.length ? { actions } : {}),
         }

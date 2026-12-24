@@ -112,6 +112,39 @@ test("usage：额度读到了但没登录 → 仍然挂按钮（让用户能补�
   reset()
 })
 
+test("usage：顶层 balance 只汇总 Tokens 单位（含付费包），页/秒/张不计入", async () => {
+  reset()
+  writeAccountConfig(KEY, { consoleCookie: "operToken=x", consoleSignedIn: true })
+  const stubFetch = async () => okJson({
+    code: 200,
+    data: {
+      list: [
+        {
+          websiteProdName: "Xing4.1-Preview",
+          yuLiangList: [
+            { isFree: true, balanceInit: 100, balanceValue: 21.1801, unitName: "百万Tokens" },
+            { isFree: false, balanceInit: 1300, balanceValue: 1300, unitName: "百万Tokens" },
+          ],
+        },
+        { websiteProdName: "Xing4.0-29B-A4B", yuLiangList: [{ isFree: true, balanceInit: 100, balanceValue: 100, unitName: "百万Tokens" }] },
+        { websiteProdName: "TeleOCR-Parse", yuLiangList: [{ isFree: true, balanceInit: 5000, balanceValue: 5000, unitName: "页" }] },
+        { websiteProdName: "Xing-Image2.0", yuLiangList: [{ isFree: true, balanceInit: 1000, balanceValue: 1000, unitName: "张" }] },
+      ],
+    },
+  })
+  const realFetch = globalThis.fetch
+  globalThis.fetch = stubFetch
+  try {
+    const made = await teleai(host(true), {})
+    const out = await made.auth.usage(async () => ({ type: "api", key: KEY }))
+    assert.equal(out.balance, 1421.1801)
+    assert.equal(out.windows.length, 4)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+  reset()
+})
+
 // ---------- action 钩子 ----------
 
 test("action：未知 id 时给一句人话，不崩", async () => {
